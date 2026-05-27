@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 TODO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 48px 16px 60px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px 28px 28px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+        }
+
+        /* 상단 제목 영역 */
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+
+        .remain-count {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .remain-count strong {
+            color: #6c63ff;
+            font-weight: 700;
+        }
+
+        /* 입력 영역 */
+        .input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .todo-input {
+            flex: 1;
+            padding: 13px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            color: #333;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .todo-input:focus {
+            border-color: #6c63ff;
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .todo-input::placeholder {
+            color: #c0c0c0;
+        }
+
+        .add-btn {
+            width: 46px;
+            height: 46px;
+            background: #6c63ff;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 26px;
+            font-weight: 300;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .add-btn:hover { background: #5a52d5; }
+        .add-btn:active { transform: scale(0.92); }
+
+        /* 필터 탭 */
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 18px;
+            background: #f4f4f8;
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 9px 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 500;
+            color: #aaa;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: white;
+            color: #6c63ff;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 할 일 목록 */
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 80px;
+        }
+
+        /* 할 일 한 항목 */
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #fafafa;
+            border: 1.5px solid #f0f0f0;
+            border-radius: 12px;
+            transition: all 0.2s;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .todo-item:hover {
+            border-color: #e0e0e0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .todo-item.done { opacity: 0.5; }
+
+        /* 완료 체크 버튼 */
+        .check-btn {
+            width: 24px;
+            height: 24px;
+            border: 2.5px solid #ddd;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .check-btn:hover { border-color: #6c63ff; }
+
+        .check-btn.checked {
+            background: #6c63ff;
+            border-color: #6c63ff;
+        }
+
+        /* 할 일 텍스트 */
+        .todo-text {
+            flex: 1;
+            font-size: 15px;
+            color: #333;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+
+        .todo-item.done .todo-text {
+            text-decoration: line-through;
+            color: #c0c0c0;
+        }
+
+        /* 삭제 버튼 */
+        .del-btn {
+            background: none;
+            border: none;
+            color: #ddd;
+            font-size: 22px;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+
+        .del-btn:hover {
+            color: #ff4757;
+            background: #fff0f0;
+        }
+
+        /* 빈 상태 안내 */
+        .empty {
+            text-align: center;
+            padding: 36px 0;
+        }
+
+        .empty .emoji {
+            font-size: 44px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .empty p {
+            font-size: 14px;
+            color: #c0c0c0;
+        }
+
+        /* 완료 항목 모두 삭제 버튼 */
+        .clear-done-btn {
+            margin-top: 14px;
+            width: 100%;
+            padding: 11px;
+            border: 1.5px dashed #e0e0e0;
+            border-radius: 10px;
+            background: transparent;
+            font-size: 13px;
+            color: #ccc;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .clear-done-btn:hover {
+            border-color: #ff4757;
+            color: #ff4757;
+            background: #fff8f8;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+
+        <!-- 제목 & 남은 개수 -->
+        <div class="header">
+            <h1>나의 TODO</h1>
+            <p class="remain-count">남은 할 일 <strong id="remainNum">0</strong>개</p>
+        </div>
+
+        <!-- 입력창 -->
+        <div class="input-row">
+            <input
+                class="todo-input"
+                id="todoInput"
+                type="text"
+                placeholder="할 일을 입력하고 Enter 또는 + 를 누르세요"
+            />
+            <button class="add-btn" id="addBtn">+</button>
+        </div>
+
+        <!-- 필터 탭 -->
+        <div class="filter-row">
+            <button class="filter-btn active" data-filter="all">전체</button>
+            <button class="filter-btn" data-filter="active">진행중</button>
+            <button class="filter-btn" data-filter="done">완료</button>
+        </div>
+
+        <!-- 할 일 목록 -->
+        <div class="todo-list" id="todoList"></div>
+
+        <!-- 완료 항목 모두 삭제 (완료된 게 있을 때만 표시) -->
+        <button class="clear-done-btn" id="clearDoneBtn" style="display:none">
+            완료된 항목 모두 삭제
+        </button>
+
+    </div>
+
+    <script>
+        // 브라우저에 저장된 할 일 불러오기 (없으면 빈 목록 시작)
+        let todos = JSON.parse(localStorage.getItem('my-todos') || '[]');
+        let currentFilter = 'all';
+
+        // 변경 사항을 브라우저에 저장
+        function save() {
+            localStorage.setItem('my-todos', JSON.stringify(todos));
+        }
+
+        // 화면을 새로 그리는 함수
+        function render() {
+            const list = document.getElementById('todoList');
+            const remainNum = document.getElementById('remainNum');
+            const clearBtn = document.getElementById('clearDoneBtn');
+
+            // 남은 개수 업데이트
+            remainNum.textContent = todos.filter(t => !t.done).length;
+
+            // 완료된 항목이 있으면 '모두 삭제' 버튼 보이기
+            clearBtn.style.display = todos.some(t => t.done) ? 'block' : 'none';
+
+            // 현재 필터에 맞는 항목만 골라내기
+            const visible = todos.filter(t => {
+                if (currentFilter === 'active') return !t.done;
+                if (currentFilter === 'done') return t.done;
+                return true; // 'all' 이면 전부 보이기
+            });
+
+            // 목록이 비어있을 때 안내 메시지
+            if (visible.length === 0) {
+                const messages = {
+                    all:    { emoji: '✏️', text: '할 일을 추가해보세요!' },
+                    active: { emoji: '🎉', text: '모든 할 일을 완료했어요!' },
+                    done:   { emoji: '🤔', text: '완료된 항목이 없어요' }
+                };
+                const msg = messages[currentFilter];
+                list.innerHTML = `
+                    <div class="empty">
+                        <span class="emoji">${msg.emoji}</span>
+                        <p>${msg.text}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 할 일 목록 HTML로 그리기
+            list.innerHTML = visible.map(todo => `
+                <div class="todo-item ${todo.done ? 'done' : ''}">
+                    <button class="check-btn ${todo.done ? 'checked' : ''}" onclick="toggle(${todo.id})">
+                        ${todo.done ? '✓' : ''}
+                    </button>
+                    <span class="todo-text">${safe(todo.text)}</span>
+                    <button class="del-btn" onclick="remove(${todo.id})">×</button>
+                </div>
+            `).join('');
+        }
+
+        // 특수문자 이스케이프 (보안)
+        function safe(text) {
+            return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        // 새 할 일 추가
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            if (!text) return;
+            todos.unshift({ id: Date.now(), text, done: false });
+            input.value = '';
+            save();
+            render();
+        }
+
+        // 완료 / 미완료 토글
+        function toggle(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) { todo.done = !todo.done; save(); render(); }
+        }
+
+        // 항목 삭제
+        function remove(id) {
+            todos = todos.filter(t => t.id !== id);
+            save();
+            render();
+        }
+
+        // + 버튼 클릭
+        document.getElementById('addBtn').addEventListener('click', addTodo);
+
+        // Enter 키 입력
+        document.getElementById('todoInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        // 필터 탭 클릭
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                render();
+            });
+        });
+
+        // 완료 항목 모두 삭제
+        document.getElementById('clearDoneBtn').addEventListener('click', () => {
+            if (confirm('완료된 항목을 모두 삭제할까요?')) {
+                todos = todos.filter(t => !t.done);
+                save();
+                render();
+            }
+        });
+
+        // 페이지 처음 열릴 때 화면 그리기
+        render();
+    </script>
+</body>
+</html>
